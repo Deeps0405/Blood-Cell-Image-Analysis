@@ -234,33 +234,83 @@ st.write(
 
 st.divider()
 
+
 # =====================================
-# 8. IMAGE UPLOAD
+# 8. IMAGE ACQUISITION
 # =====================================
 
 st.header("📤 Image Acquisition")
 
-uploaded_file = st.file_uploader(
-    "Upload a blood cell image",
-    type=["jpg", "jpeg", "png"]
+image_source = st.radio(
+    "Choose Image Source",
+    ["Upload Your Own Image", "Choose Sample Image"],
+    horizontal=True
 )
 
-if uploaded_file is not None:
+selected_image = None
 
-    try:
+if image_source == "Upload Your Own Image":
 
-        # Read uploaded image
-        image = Image.open(
+    uploaded_file = st.file_uploader(
+        "Upload a blood cell image",
+        type=["jpg", "jpeg", "png"]
+    )
+
+    if uploaded_file is not None:
+        selected_image = Image.open(
             uploaded_file
         ).convert("RGB")
 
+else:
+
+    sample_files = {
+        "Basophil": "Basophil.png",
+        "Eosinophil": "Eosinophil.png",
+        "Erythroblast": "Erythroblast.png",
+        "Immature Granulocytes": "Immature_Granulocytes.png",
+        "Lymphocyte": "Lymphocyte.png",
+        "Monocyte": "Monocyte.png",
+        "Neutrophil": "Neutrophil.png",
+        "Platelet": "Platelet.png"
+    }
+
+    selected_sample = st.selectbox(
+        "Select a Blood Cell Sample",
+        list(sample_files.keys())
+    )
+
+    sample_path = (
+        BASE_DIR / "sample_images" /
+        sample_files[selected_sample]
+    )
+
+    if sample_path.exists():
+
+        selected_image = Image.open(
+            sample_path
+        ).convert("RGB")
+
+        st.image(
+            selected_image,
+            caption=selected_sample,
+            width=200
+        )
+
+    else:
+        st.error("Sample image not found.")
+
+if selected_image is not None:
+
+    try:
+
         # Resize for model processing
-        image = image.resize(
+        image = selected_image.resize(
             (28, 28),
             Image.Resampling.LANCZOS
         )
 
         image_array = np.array(image)
+
 
         # =====================================
         # 9. BASIC IMAGE PROCESSING
